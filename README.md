@@ -1,6 +1,6 @@
 # Foliage painter
 
-A small three.js tool for painting gardens onto a grid ground: painterly planting beds, curved beds that follow a chain of rings, leafy trees and stone groupings. Everything casts soft sun shadows and sways in the wind.
+A small three.js tool for painting gardens onto a grid ground in a painterly style: 26 trees, shrubs, flowers, grasses and stones, five seasons with weather, and birds and butterflies. Everything casts soft sun shadows and sways in the wind.
 
 Built with React, [Base UI](https://base-ui.com), zustand, Sonner and three.js, bundled by Vite.
 
@@ -20,58 +20,58 @@ npm run dev
 
 | File | What it holds |
 | --- | --- |
-| `src/engine.js` | The three.js scene, instanced foliage, painting tools and keyboard shortcuts |
-| `src/data.js` | Palettes, plant footprints, tree species and stone sizes |
-| `src/store.js` | The zustand store: every parameter, its slider range, and saving to localStorage |
-| `src/App.jsx` | Tool bar, settings panel, saved versions, dock and toasts |
-| `src/ui/controls.jsx` | Fill-bar slider, segmented and Off/On controls, collapsible sections (all Base UI) |
+| `src/engine.js` | The scene, placing and erasing, seasons, the panel thumbnails, the frame loop |
+| `src/gl/atlas.js` | The leaf atlas: sixteen tiles painted on a canvas at load |
+| `src/gl/materials.js` | Shaders for leaf cards, wind, grow-in, seasons, snow and the painted light ramp; the instanced pools |
+| `src/gl/assets.js` | One builder per asset |
+| `src/weather.js` | Rain with splashes, snow, falling leaves and petals |
+| `src/critters.js` | Butterflies, flying birds and robins |
+| `src/data.js` | The asset catalogue and the five seasons |
+| `src/store.js` | The zustand store: chosen asset, season, eraser |
+| `src/App.jsx` | Asset panel, season switch and dock |
 
-## Panel
+## Using it
 
-- **Copy parameters** copies every setting as JSON.
-- **Save version** stores the garden and settings with a thumbnail. Click a thumbnail to load it; loading can be undone.
-- Sections change with the tool, and Scene (sun, shadows, grid, wind) is always there.
+- Pick an asset in the panel, then click or drag on the ground. Small plants paint a patch, trees and stones go one per spot, hedges lay a row along the stroke.
+- **Erase** in the dock turns strokes into an eraser. **Undo**, **Clear** and **Reset view** sit beside it.
+- The season switch eases the whole garden into Spring, Summer, Monsoon, Autumn or Winter.
 
-## Tools
+## Assets
 
-Press 1 to 5 to switch tools.
-
-| Tool | How it works |
+| Group | Assets |
 | --- | --- |
-| Bed | Drag to paint a dense bed. Painting over a bed again fills its gaps. |
-| Path | Click to drop rings, drag a ring to move it, `[` `]` to resize the selected one, Enter to plant along the curve. |
-| Trees | Click or drag to plant Malus, Quercus, Cedrus, Pinus, or a random mix. |
-| Stones | Standing, Trio, Heap or Pebbles in sizes S, M and L. |
-| Erase | Drag to remove everything, or only plants, trees or stones. |
+| Trees | Oak, Apple, Cherry, Birch, Willow, Cedar, Pine, Cypress |
+| Shrubs | Bush, Hedge, Rose, Lavender, Fern |
+| Flowers | Foxglove, Sunflower, Tulips, Daisies, Wildflowers |
+| Grasses | Grass, Reeds, Moss |
+| Stones | Boulders, Tall stone, Pebbles, Log, Mushrooms |
 
-## Parameters
+## Seasons
 
-- **Bed:** palette (Cottage, Meadow, Shade, Prairie), brush size, density, plant size, height, colour variation, and a mix weight for shrubs, flowers, grasses, spires and groundcover.
-- **Trees:** minimum and maximum height, crown size, spacing, scatter radius.
-- **Scene:** style (Painterly or Low-poly), sun angle, sun height, shadows, grid, wind on or off and its strength.
+| Season | What changes |
+| --- | --- |
+| Spring | Fresher, yellower greens; petals drift down; most butterflies |
+| Summer | The base look |
+| Monsoon | Overcast light and soft shadows, deeper wet greens, rain streaks and splash rings, stronger wind; butterflies shelter |
+| Autumn | Deciduous leaves turn gold, orange and red, grasses go to straw, flowers thin out, leaves tumble down |
+| Winter | Snow settles on every upward face, deciduous crowns lose most leaves, flowers die back, snow falls |
+
+Evergreens (cedar, pine, cypress, hedge, moss) keep their colour all year.
 
 ## Controls
 
-- Left drag: paint with the current tool
+- Left drag: place the chosen asset
 - Right drag: orbit. Shift + right drag: pan. Scroll: zoom
 - Hold Space and left drag: orbit
 - Ctrl/Cmd + Z: undo
-- On a touchscreen: one finger paints, two fingers orbit and zoom
-
-The garden, settings and saved versions are kept in the browser's localStorage.
-
-## How it is built
-
-- Each kind of part (blob, small chunk, cone, trunk, stone) is one `InstancedMesh`, so thousands of plants draw in a handful of draw calls.
-- Each plant, tree or stone is stored as a small record with a random seed, and its parts are rebuilt from that seed. This keeps the saved garden small.
-- A patched vertex shader adds wind sway and the grow-in animation, and the shadow depth material gets the same patch.
-- A spatial hash stops plants from overlapping when you paint.
-- The ground grid is drawn in the ground shader and fades with distance.
+- On a touchscreen: one finger places, two fingers orbit and zoom
 
 ## How the painterly style is drawn
 
-- **Leaf cards.** Crowns, bushes and ground cover are clouds of small square cards. Each card shows a leaf cluster cut from one texture atlas that is painted on a canvas when the page loads (four leaf clusters, a blossom, a grass tuft, a flower spike and reeds). All cards of one kind are a single `InstancedMesh`.
+- **Leaf cards.** Crowns, bushes and ground cover are clouds of small square cards. Each card shows a leaf cluster or flower cut from one texture atlas that is painted on a canvas when the page loads. All cards of one kind are a single `InstancedMesh`.
 - **Facing the viewer.** The vertex shader turns every card toward the camera, spins it by a per-card random angle and lets it flutter in the wind. Grass tufts and spikes only turn about the vertical axis. When the shadow map is drawn the same cards face the sun, so shadows are full leaf silhouettes.
 - **Soft volume.** A card's lighting normal is not the card's own: it points out from the clump it belongs to, blended with the whole crown, and is stored as the instance rotation. Light falls across a crown as if it were one soft shape.
 - **Painted ramp.** After three.js lighting and shadows, the fragment shader measures how lit the pixel is and repaints it from a cool, darker shadow colour to a warm yellow highlight. A per-leaf value baked into the atlas nudges that ramp, so the light breaks up stroke by stroke.
 - **Distance.** The card's alpha is raised on smaller mip levels so far-away crowns keep their body, and alpha-to-coverage smooths the cut edges where the browser has multisampling.
+- **Seasons in the shader.** Each card carries a kind (deciduous, evergreen, flower, grass) next to its tile number. The fragment shader recolours by kind, and adds snow where the world normal points up. The vertex shader drops cards to zero size to thin crowns in winter, hashing flowers on the plant's base so a head and its stalk go together.
+- **Weather and thumbnails.** Rain, snow and leaves are particles whose position is a function of time, wrapped into a box around the view. The panel thumbnails are each asset rendered alone into a corner of the same canvas and copied out, always in summer so every asset stays recognisable.
