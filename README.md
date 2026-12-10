@@ -1,6 +1,6 @@
 # Foliage painter
 
-A small three.js tool for painting gardens onto a grid ground in a painterly style: 26 trees, shrubs, flowers, grasses and stones, five seasons with weather, and birds and butterflies. Everything casts soft sun shadows and sways in the wind.
+A small three.js tool for painting gardens onto a grid ground in a painterly style: 30 trees, shrubs, flowers, grasses and stones, five seasons with weather, and birds and butterflies. Everything casts soft sun shadows and sways in the wind.
 
 Built with React, [Base UI](https://base-ui.com), zustand, Sonner and three.js, bundled by Vite.
 
@@ -32,7 +32,7 @@ npm run dev
 
 ## Using it
 
-- Pick an asset in the panel, then click or drag on the ground. Small plants paint a patch, trees and stones go one per spot, hedges lay a row along the stroke.
+- Pick an asset in the panel, then click or drag on the ground. Small plants paint a patch, trees and stones go one per spot, hedges and stepping stones lay a row along the stroke.
 - **Erase** in the dock turns strokes into an eraser. **Undo**, **Clear** and **Reset view** sit beside it.
 - The season switch eases the whole garden into Spring, Summer, Monsoon, Autumn or Winter.
 
@@ -44,7 +44,7 @@ npm run dev
 | Shrubs | Bush, Hedge, Rose, Lavender, Fern |
 | Flowers | Foxglove, Sunflower, Tulips, Daisies, Wildflowers |
 | Grasses | Grass, Reeds, Moss |
-| Stones | Boulders, Tall stone, Pebbles, Log, Mushrooms |
+| Stones | Boulders, Tall stone, Outcrop, Cairn, Pebbles, Stepping stones, Log, Stump, Mushrooms |
 
 ## Seasons
 
@@ -72,6 +72,8 @@ Evergreens (cedar, pine, cypress, hedge, moss) keep their colour all year.
 - **Facing the viewer.** The vertex shader turns every card toward the camera, spins it by a per-card random angle and lets it flutter in the wind. Grass tufts and spikes only turn about the vertical axis. When the shadow map is drawn the same cards face the sun, so shadows are full leaf silhouettes.
 - **Soft volume.** A card's lighting normal is not the card's own: it points out from the clump it belongs to, blended with the whole crown, and is stored as the instance rotation. Light falls across a crown as if it were one soft shape.
 - **Painted ramp.** After three.js lighting and shadows, the fragment shader measures how lit the pixel is and repaints it from a cool, darker shadow colour to a warm yellow highlight. A per-leaf value baked into the atlas nudges that ramp, so the light breaks up stroke by stroke.
+- **Rocks.** Each rock is a noisy sphere with a few flat planes sliced off, so it has broad faces and soft edges; four shapes (rounded, chunky, slab, pebble) are built once and reused. Their fragment shader paints mottling, faint strata and pale speckles from 3D noise in world space, darkens the base where it meets the ground, and grows moss in patches on faces that point up. How much moss is a per-rock value.
+- **Wood and mushrooms.** Bark gets vertical grooves (and dark marks on pale birch), cut ends show growth rings, and logs carry moss on top. Mushroom caps get pale spots on red caps and gills underneath.
 - **Distance.** The card's alpha is raised on smaller mip levels so far-away crowns keep their body, and alpha-to-coverage smooths the cut edges where the browser has multisampling.
 - **Seasons in the shader.** Each card carries a kind (deciduous, evergreen, flower, grass) next to its tile number. The fragment shader recolours by kind, and adds snow where the world normal points up. The vertex shader drops cards to zero size to thin crowns in winter, hashing flowers on the plant's base so a head and its stalk go together.
 - **Weather and thumbnails.** Rain, snow and leaves are particles whose position is a function of time, wrapped into a box around the view. The panel thumbnails are each asset rendered alone into a corner of the same canvas and copied out, always in summer so every asset stays recognisable.

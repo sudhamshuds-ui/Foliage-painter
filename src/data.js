@@ -1,7 +1,7 @@
 /* The asset catalogue, its groups, and the five seasons. Colours are hex; the engine jitters them per leaf. */
 
 /* place: 'brush' paints a patch of small plants, 'tree' plants one tree per spot,
-   'single' drops one object, 'line' lays hedge segments along the stroke.
+   'single' drops one object, 'line' lays pieces along the stroke, one every step metres (default 1.2).
    r: footprint radius range in metres. h: tree height range in metres.
    bloom: butterflies visit it. */
 export const ASSETS = [
@@ -30,15 +30,25 @@ export const ASSETS = [
   { id: 'reeds', name: 'Reeds', group: 'Grasses', place: 'brush', r: [0.45, 0.65], leaf: ['#b5553a', '#c46a43', '#a0472f'] },
   { id: 'moss', name: 'Moss', group: 'Grasses', place: 'brush', r: [0.3, 0.45], leaf: ['#7aa462', '#8fb575', '#a3bf7e'] },
 
-  { id: 'boulders', name: 'Boulders', group: 'Stones', place: 'single', r: [0.9, 0.9] },
-  { id: 'standing', name: 'Tall stone', group: 'Stones', place: 'single', r: [0.4, 0.4] },
-  { id: 'pebbles', name: 'Pebbles', group: 'Stones', place: 'single', r: [1.2, 1.2] },
-  { id: 'log', name: 'Log', group: 'Stones', place: 'single', r: [0.9, 0.9], bark: '#8a6248', leaf: ['#7aa462', '#8fb575'] },
-  { id: 'mushroom', name: 'Mushrooms', group: 'Stones', place: 'single', r: [0.35, 0.35], acc: ['#c8443a', '#d4a26a', '#e9dccb'] },
+  { id: 'boulders', name: 'Boulders', group: 'Stones', place: 'single', r: [0.95, 0.95] },
+  { id: 'standing', name: 'Tall stone', group: 'Stones', place: 'single', r: [0.5, 0.5] },
+  { id: 'outcrop', name: 'Outcrop', group: 'Stones', place: 'single', r: [1.3, 1.3], leaf: ['#5d8f3e', '#6a9a45'] },
+  { id: 'cairn', name: 'Cairn', group: 'Stones', place: 'single', r: [0.45, 0.45] },
+  { id: 'pebbles', name: 'Pebbles', group: 'Stones', place: 'single', r: [1.1, 1.1] },
+  { id: 'stepping', name: 'Stepping stones', group: 'Stones', place: 'line', step: 0.85, r: [0.36, 0.36] },
+  { id: 'log', name: 'Log', group: 'Stones', place: 'single', r: [0.95, 0.95], bark: '#7d5a44', leaf: ['#7aa462', '#8fb575'], acc: ['#d9b48a', '#c98a52'] },
+  { id: 'stump', name: 'Stump', group: 'Stones', place: 'single', r: [0.55, 0.55], bark: '#76533f', leaf: ['#5d8f3e', '#7aa462'], acc: ['#e3c9a0', '#c8443a'] },
+  { id: 'mushroom', name: 'Mushrooms', group: 'Stones', place: 'single', r: [0.35, 0.35], acc: ['#c8443a', '#b8865a', '#e9dccb'] },
 ];
 export const BY_ID = Object.fromEntries(ASSETS.map((a) => [a.id, a]));
 export const GROUPS = [...new Set(ASSETS.map((a) => a.group))];
-export const STC = ['#b9b4aa', '#a7a299', '#c7c2b8', '#99948b'];
+/* rock tones: one family per placed item, each stone jittered within it */
+export const ROCK = [
+  ['#b9b0a2', '#a99f91', '#c4bbac'],
+  ['#a3a9ab', '#939b9f', '#b4b9ba'],
+  ['#c7b394', '#b8a384', '#d0bfa2'],
+  ['#8f9498', '#83898d', '#9ca1a4'],
+];
 
 /* Look of each season: sky, ground and light colours, sun and sky strength (si, hi), shadow strength (sh).
    snow, aut, spr and wet drive the foliage shaders and the weather. */

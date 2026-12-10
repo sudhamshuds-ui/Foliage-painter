@@ -152,7 +152,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,uMinor,l1*.75*fd*uGrid);diffuseColor.rgb=m
   }
   function moveTool(g) {
     const a = BY_ID[S.asset], dx = g.x - drag.lx, dz = g.z - drag.lz, dist = Math.hypot(dx, dz);
-    const step = S.erase ? ERASE * 0.4 : a.place === 'brush' ? BRUSH * 0.35 : a.place === 'tree' ? 2.2 : a.place === 'line' ? HEDGE_STEP : a.r[1] * 1.6;
+    const step = S.erase ? ERASE * 0.4 : a.place === 'brush' ? BRUSH * 0.35 : a.place === 'tree' ? 2.2 : a.place === 'line' ? a.step || HEDGE_STEP : a.r[1] * 1.6;
     if (dist < step) return;
     if (!S.erase && a.place === 'line') { placeSingleLine(a.id, drag.lx + dx / 2, drag.lz + dz / 2, Math.atan2(dz, dx)); drag.lx = g.x; drag.lz = g.z; return; }
     const n = Math.floor(dist / step);

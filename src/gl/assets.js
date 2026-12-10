@@ -1,7 +1,7 @@
 /* Builders: turn a placed item into parts (pool, matrix, colour, tile+kind). Seeded, so an item stores
    only its asset id, position, size and seed, and rebuilds the same plant every time. */
 import * as THREE from 'three';
-import { BY_ID, STC } from '../data.js';
+import { BY_ID, ROCK } from '../data.js';
 import { rng, pick, jc } from './util.js';
 import { TL } from './atlas.js';
 import { K } from './materials.js';
@@ -201,32 +201,105 @@ const B = {
   },
 
   boulders(R, it, L) {
-    const b = 0.6, hs = [2.1, 1.45, 0.95];
-    for (let i = 0; i < 3; i++) { const an = i * 2.1 + R() * 0.6, d = i ? b * (0.85 + R() * 0.3) : 0, h = b * hs[i]; P(L, 'stone', it.x + Math.cos(an) * d, h * 0.42, it.z + Math.sin(an) * d, b * 0.48 * (1 - i * 0.12) * 1.6, h * 0.8, b * 0.4 * 1.6, qe((R() - 0.5) * 0.3, R() * 6, (R() - 0.5) * 0.3), jc(R, pick(R, STC), 0.8)); }
+    const pal = pick(R, ROCK), moss = 0.25 + R() * 0.6, x = it.x, z = it.z;
+    rock(R, L, pick(R, ['rockA', 'rockB']), x, z, 0.62, 0.58, 0.55, pal, moss, 0.25);
+    for (let i = 0, n = 1 + ((R() * 2) | 0); i < n; i++) { const an = R() * 6.283, d = 0.55 + R() * 0.25; rock(R, L, pick(R, ['rockA', 'rockB']), x + Math.cos(an) * d, z + Math.sin(an) * d, 0.34 + R() * 0.12, 0.3 + R() * 0.1, 0.32, pal, moss, 0.3); }
+    scatter(R, L, x, z, 0.75, 4 + ((R() * 4) | 0), 0.06, 0.13, pal);
+    tufts(R, L, x, z, 0.75, 3 + ((R() * 3) | 0), 0.34);
   },
-  standing(R, it, L) { const b = 0.6; P(L, 'stone', it.x, b * 0.84, it.z, b * 0.5, b * 2, b * 0.42, qe((R() - 0.5) * 0.25, R() * 6, (R() - 0.5) * 0.25), jc(R, pick(R, STC), 0.8)); },
+  standing(R, it, L) {
+    const pal = pick(R, ROCK), x = it.x, z = it.z, h = 1.05 + R() * 0.4;
+    P(L, 'rockB', x, h * 0.42, z, 0.3, h * 0.55, 0.24, qe((R() - 0.5) * 0.12, R() * 6, (R() - 0.5) * 0.12), jc(R, pick(R, pal), 0.6), 1, 0.35 + R() * 0.4);
+    scatter(R, L, x, z, 0.45, 3 + ((R() * 3) | 0), 0.05, 0.1, pal);
+    tufts(R, L, x, z, 0.4, 3 + ((R() * 2) | 0), 0.3);
+  },
+  outcrop(R, it, L, a) {
+    const pal = pick(R, ROCK), x = it.x, z = it.z, ry = R() * 6;
+    P(L, 'rockC', x, 0.12, z, 1.25, 0.75, 0.9, qe((R() - 0.5) * 0.15, ry, (R() - 0.5) * 0.1), jc(R, pick(R, pal), 0.5), 1, 0.55 + R() * 0.2);
+    const an = ry + 1.2 + R(), d = 0.85;
+    rock(R, L, 'rockC', x + Math.cos(an) * d, z + Math.sin(an) * d, 0.6, 0.55, 0.5, pal, 0.45, 0.18);
+    for (let i = 0, n = 2 + ((R() * 2) | 0); i < n; i++) {
+      const b = R() * 6.283, e = 1.1 + R() * 0.3; _n.set(Math.cos(b) * 0.6, 1, Math.sin(b) * 0.6).normalize();
+      card(L, 'tuft', x + Math.cos(b) * e, 0, z + Math.sin(b) * e, 0.7, 0.55 + R() * 0.2, _n, jc(R, pick(R, a.leaf), 0.5), 0.95, K.grass + TL.fern);
+    }
+    scatter(R, L, x, z, 1.3, 5, 0.06, 0.14, pal);
+    tufts(R, L, x, z, 1.25, 4, 0.36);
+  },
+  cairn(R, it, L) {
+    const pal = pick(R, ROCK); let y = 0, s = 0.36 + R() * 0.06;
+    for (let i = 0, n = 4 + ((R() * 3) | 0); i < n; i++) {
+      const h = s * (0.42 + R() * 0.15); y += h * 0.55;
+      P(L, 'pebble', it.x + (R() - 0.5) * 0.05, y, it.z + (R() - 0.5) * 0.05, s, h * 1.6, s * (0.85 + R() * 0.2), qe((R() - 0.5) * 0.18, R() * 6, (R() - 0.5) * 0.18), jc(R, pick(R, pal), 0.7), 1, i ? 0 : 0.4);
+      y += h * 0.45; s *= 0.78 + R() * 0.08;
+    }
+    scatter(R, L, it.x, it.z, 0.5, 4, 0.05, 0.1, pal);
+    tufts(R, L, it.x, it.z, 0.4, 2, 0.28);
+  },
   pebbles(R, it, L) {
-    const b = 0.5;
-    for (let i = 0, n = 20 + ((R() * 16) | 0); i < n; i++) { const an = R() * 6.283, d = Math.sqrt(R()) * b * 2.4, s = b * (0.07 + R() * 0.12); P(L, 'stone', it.x + Math.cos(an) * d, s * 0.18, it.z + Math.sin(an) * d, s, s * 0.5, s * 0.8, qe((R() - 0.5) * 0.2, R() * 6, 0), jc(R, pick(R, STC), 0.8)); }
+    const pal = pick(R, ROCK);
+    for (let i = 0, n = 22 + ((R() * 14) | 0); i < n; i++) {
+      const an = R() * 6.283, d = Math.pow(R(), 0.7) * it.r, s = (0.05 + R() * 0.1) * (1.2 - (d / it.r) * 0.5);
+      P(L, 'pebble', it.x + Math.cos(an) * d, s * 0.2, it.z + Math.sin(an) * d, s, s * (0.7 + R() * 0.4), s * (0.7 + R() * 0.3), qe((R() - 0.5) * 0.2, R() * 6, 0), jc(R, pick(R, pal), 0.9), 0.9 + R() * 0.2);
+    }
+  },
+  stepping(R, it, L) {
+    const pal = pick(R, ROCK), s = 0.3 + R() * 0.08, side = (R() - 0.5) * 0.25, px = -Math.sin(it.ry) * side, pz = Math.cos(it.ry) * side;
+    P(L, 'pebble', it.x + px, 0.02, it.z + pz, s, 0.09, s * (0.8 + R() * 0.2), qe(0, R() * 6, 0), jc(R, pick(R, pal), 0.6), 1, R() * 0.35);
+    tufts(R, L, it.x + px, it.z + pz, s * 1.2, 1 + ((R() * 2) | 0), 0.22);
   },
   log(R, it, L, a) {
-    const len = 1.6 + R() * 0.5, rad = 0.17 + R() * 0.05, dx = Math.cos(it.ry), dz = Math.sin(it.ry);
+    const len = 1.6 + R() * 0.5, rad = 0.17 + R() * 0.05, dx = Math.cos(it.ry), dz = Math.sin(it.ry), bark = jc(R, a.bark, 0.5);
     _v.set(dx, 0, dz); _q.setFromUnitVectors(UP, _v);
-    P(L, 'trunk', it.x - dx * len * 0.5, rad, it.z - dz * len * 0.5, rad, len, rad, _q, jc(R, a.bark, 0.5));
-    for (let i = 0; i < 16; i++) {
-      const t = (R() - 0.5) * len * 0.85, s = 0.18 + R() * 0.12; _n.set((R() - 0.5) * 0.4, 1, (R() - 0.5) * 0.4).normalize();
-      card(L, 'card', it.x + dx * t + (R() - 0.5) * 0.1, rad * 1.9 + R() * 0.05, it.z + dz * t + (R() - 0.5) * 0.1, s, s, _n, jc(R, pick(R, a.leaf)), 0.95, K.ever);
+    P(L, 'trunk', it.x - dx * len * 0.5, rad, it.z - dz * len * 0.5, rad, len, rad, _q, bark, 1, 0.75);
+    const t = (R() - 0.3) * len * 0.5, bx = it.x + dx * t, bz = it.z + dz * t;
+    branch(L, bx, rad * 1.3, bz, bx - dz * 0.25, rad * 2.6, bz + dx * 0.25, rad * 0.3, bark);
+    for (let i = 0; i < 12; i++) {
+      const u = (R() - 0.5) * len * 0.8, s = 0.16 + R() * 0.1; _n.set((R() - 0.5) * 0.4, 1, (R() - 0.5) * 0.4).normalize();
+      card(L, 'card', it.x + dx * u, rad * 1.85, it.z + dz * u, s, s, _n, jc(R, pick(R, a.leaf)), 0.95, K.ever);
     }
+    const mc = pick(R, a.acc);
+    for (let i = 0, n = 2 + ((R() * 3) | 0); i < n; i++) { const u = (R() - 0.5) * len * 0.7, sd = R() < 0.5 ? 1 : -1; shroom(R, L, it.x + dx * u - dz * rad * 1.1 * sd, it.z + dz * u + dx * rad * 1.1 * sd, 0.05 + R() * 0.03, 0.07 + R() * 0.05, mc, 0); }
+    tufts(R, L, it.x, it.z, 0.9, 3, 0.3);
+  },
+  stump(R, it, L, a) {
+    const r = 0.26 + R() * 0.08, h = 0.32 + R() * 0.2, bark = jc(R, a.bark, 0.5);
+    P(L, 'trunk', it.x, 0, it.z, r, h, r, qy(R() * 6), bark, 1, 0.5);
+    for (let i = 0, n = 4 + ((R() * 2) | 0); i < n; i++) { const an = (i / n) * 6.283 + R() * 0.5, d = r * (1.5 + R() * 0.6); branch(L, it.x + Math.cos(an) * r * 0.5, h * 0.3, it.z + Math.sin(an) * r * 0.5, it.x + Math.cos(an) * d, -0.02, it.z + Math.sin(an) * d, r * 0.32, bark); }
+    dome(R, L, it.x + r * 0.3, h * 0.55, it.z, r * 0.7, h * 0.4, r * 0.7, 6, 0.16, () => jc(R, pick(R, a.leaf)), 0.9, { floor: 0, w: K.ever });
+    const mc = pick(R, a.acc);
+    for (let i = 0, n = 2 + ((R() * 3) | 0); i < n; i++) { const an = R() * 6.283, d = r * (1.15 + R() * 0.5); shroom(R, L, it.x + Math.cos(an) * d, it.z + Math.sin(an) * d, 0.05 + R() * 0.04, 0.08 + R() * 0.07, mc, mc === '#c8443a' ? 1 : 0); }
+    _n.set(0.4, 1, 0.2).normalize(); card(L, 'tuft', it.x - r * 1.4, 0, it.z + r * 0.6, 0.6, 0.5, _n, jc(R, pick(R, a.leaf)), 0.95, K.grass + TL.fern);
+    tufts(R, L, it.x, it.z, 0.6, 3, 0.26);
   },
   mushroom(R, it, L, a) {
-    const col = pick(R, a.acc);
-    for (let i = 0, n = 3 + ((R() * 4) | 0); i < n; i++) {
-      const an = R() * 6.283, d = i ? 0.08 + R() * 0.22 : 0, x = it.x + Math.cos(an) * d, z = it.z + Math.sin(an) * d, h = 0.1 + R() * 0.14, cr = 0.07 + R() * 0.07, tilt = (R() - 0.5) * 0.3;
-      P(L, 'trunk', x, 0, z, cr * 0.32, h, cr * 0.32, qe(tilt, 0, tilt * 0.5), jc(R, '#efe6d6', 0.4));
-      P(L, 'cap', x + tilt * h * 0.5, h * 0.96, z - tilt * h * 0.5, cr, cr * (0.6 + R() * 0.25), cr, qe(tilt, R() * 6, tilt * 0.5), jc(R, col, 0.5));
-    }
+    const col = pick(R, a.acc), spots = col === '#c8443a' ? 1 : 0;
+    for (let i = 0, n = 3 + ((R() * 4) | 0); i < n; i++) { const an = R() * 6.283, d = i ? 0.08 + R() * 0.22 : 0; shroom(R, L, it.x + Math.cos(an) * d, it.z + Math.sin(an) * d, 0.07 + R() * 0.07, 0.1 + R() * 0.14, col, spots); }
+    dome(R, L, it.x, 0.02, it.z, 0.35, 0.06, 0.35, 8, 0.16, () => jc(R, '#7aa462'), 0.9, { floor: 0, w: K.ever });
+    tufts(R, L, it.x, it.z, 0.3, 2, 0.2);
   },
 };
+/* one stone, sunk a little so it sits in the ground; moss rides in w */
+function rock(R, L, pool, x, z, sx, sy, sz, pal, moss, tilt) {
+  P(L, pool, x, sy * 0.38, z, sx, sy, sz, qe((R() - 0.5) * tilt, R() * 6, (R() - 0.5) * tilt), jc(R, pick(R, pal), 0.6), 0.95 + R() * 0.1, moss * (0.7 + R() * 0.6));
+}
+/* small stones around a base */
+function scatter(R, L, x, z, rad, n, s0, s1, pal) {
+  for (let i = 0; i < n; i++) { const an = R() * 6.283, d = rad * (0.85 + R() * 0.5), s = s0 + R() * (s1 - s0); P(L, 'pebble', x + Math.cos(an) * d, s * 0.2, z + Math.sin(an) * d, s, s * 0.8, s * 0.85, qe(0, R() * 6, 0), jc(R, pick(R, pal), 0.8), 0.9 + R() * 0.15); }
+}
+/* grass at the foot of things, so they sit in the garden rather than on it */
+function tufts(R, L, x, z, rad, n, size) {
+  const gc = pick(R, ['#a9bd62', '#c2c870', '#8fae55']);
+  for (let i = 0; i < n; i++) {
+    const an = R() * 6.283, d = rad * (0.8 + R() * 0.4); _n.set(Math.cos(an) * 0.6, 1, Math.sin(an) * 0.6).normalize();
+    card(L, 'tuft', x + Math.cos(an) * d, 0, z + Math.sin(an) * d, size * (1 + R() * 0.5), size * (0.8 + R() * 0.5), _n, jc(R, gc), 0.95, K.grass + TL.grass);
+  }
+}
+/* a mushroom: stem and cap; spots is how many pale flecks the cap shader paints */
+function shroom(R, L, x, z, cr, h, col, spots) {
+  const tilt = (R() - 0.5) * 0.3;
+  P(L, 'trunk', x, 0, z, cr * 0.3, h, cr * 0.3, qe(tilt, 0, tilt * 0.5), jc(R, '#efe6d6', 0.4));
+  P(L, 'cap', x + tilt * h * 0.5, h * 0.96, z - tilt * h * 0.5, cr, cr * (0.5 + R() * 0.35), cr, qe(tilt, R() * 6, tilt * 0.5), jc(R, col, 0.5), 1, spots);
+}
 
 /* A new item for an asset at (x, z). R chooses its size, so the panel thumbnails can ask for a fixed one. */
 export function mkItem(id, x, z, R = Math.random, ry) {
