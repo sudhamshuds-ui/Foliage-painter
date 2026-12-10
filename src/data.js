@@ -28,7 +28,7 @@ export const ASSETS = [
 
   { id: 'grass', name: 'Grass', group: 'Grasses', place: 'brush', r: [0.5, 0.8], leaf: ['#c9cf74', '#d6d07a', '#bcc96c'] },
   { id: 'reeds', name: 'Reeds', group: 'Grasses', place: 'brush', r: [0.45, 0.65], leaf: ['#b5553a', '#c46a43', '#a0472f'] },
-  { id: 'moss', name: 'Moss', group: 'Grasses', place: 'brush', r: [0.3, 0.45], leaf: ['#7aa462', '#8fb575', '#a3bf7e'] },
+  { id: 'moss', name: 'Moss', group: 'Grasses', place: 'brush', r: [0.3, 0.45], leaf: ['#7aa462', '#8fb575', '#a3bf7e'], mow: [1, 0.8] },
 
   { id: 'boulders', name: 'Boulders', group: 'Stones', place: 'single', r: [0.95, 0.95], mow: [0.85, 1] },
   { id: 'standing', name: 'Tall stone', group: 'Stones', place: 'single', r: [0.5, 0.5], mow: [0.75, 1] },
