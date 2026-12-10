@@ -9,6 +9,7 @@ import { build, mkItem } from './gl/assets.js';
 import { rng } from './gl/util.js';
 import { createWeather } from './weather.js';
 import { createCritters } from './critters.js';
+import { createLawn } from './gl/lawn.js';
 
 const BRUSH = 1.2, ERASE = 1.6, HEDGE_STEP = 1.2;
 const kindOf = (it) => { const p = BY_ID[it.a].place; return p === 'tree' ? 'tr' : p === 'single' ? 'st' : 'p'; };
@@ -40,32 +41,21 @@ export function createEngine(view) {
   Object.assign(sun.shadow.camera, { near: 1, far: 260 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.14;
   scene.add(hemi, sun, sun.target);
 
-  /* ground with a grid drawn in its shader */
-  const groundMat = new THREE.MeshStandardMaterial({ color: '#f6f5f1', roughness: 1 });
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(600, 600).rotateX(-Math.PI / 2), groundMat);
-  plane.receiveShadow = true; scene.add(plane);
-  const G = { uMinor: { value: new THREE.Color('#e4e1da') }, uMajor: { value: new THREE.Color('#cfcbc2') }, uGrid: { value: 1 } };
-  groundMat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, G);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;uniform vec3 uMinor,uMajor;uniform float uGrid;').replace('#include <map_fragment>', `#include <map_fragment>
-vec2 gc=vW.xz,f1=abs(fract(gc-.5)-.5)/fwidth(gc),g5=gc/5.,f5=abs(fract(g5-.5)-.5)/fwidth(g5);
-float l1=1.-min(min(f1.x,f1.y),1.),l5=1.-min(min(f5.x,f5.y),1.),fd=1.-smoothstep(45.,150.,length(vW.xz-cameraPosition.xz));
-diffuseColor.rgb=mix(diffuseColor.rgb,uMinor,l1*.75*fd*uGrid);diffuseColor.rgb=mix(diffuseColor.rgb,uMajor,l5*.9*fd*uGrid);`);
-  };
+  /* the lawn: painted ground and short grass that follows the camera */
+  const lawn = createLawn(scene, { coarse });
+  let lawnDirty = true;
   const pools = makePools(scene);
   const weather = createWeather(scene);
   const critters = createCritters(scene);
 
   /* ---------- season: every value eases toward the chosen season ---------- */
-  const env = { snow: 0, aut: 0, spr: 0, wet: 0, si: 2.4, hi: 1.5, sh: 1, bg: new THREE.Color(), ground: new THREE.Color(), sun: new THREE.Color(), hemi: new THREE.Color() };
+  const env = { snow: 0, aut: 0, spr: 0, wet: 0, si: 2.4, hi: 1.5, sh: 1, bg: new THREE.Color(), sun: new THREE.Color(), hemi: new THREE.Color() };
   const setEnv = (k) => {
     const t = SEASONS[S.season];
     for (const n of ['snow', 'aut', 'spr', 'wet', 'si', 'hi', 'sh']) env[n] += (t[n] - env[n]) * k;
-    for (const n of ['bg', 'ground', 'sun', 'hemi']) env[n].lerp(new THREE.Color(t[n]), k);
+    for (const n of ['bg', 'sun', 'hemi']) env[n].lerp(new THREE.Color(t[n]), k);
     U.uSnow.value = env.snow; U.uAut.value = env.aut; U.uSpr.value = env.spr; U.uWet.value = env.wet;
     scene.background = env.bg; scene.fog = scene.fog || new THREE.Fog(env.bg, 80, 190); scene.fog.color.copy(env.bg);
-    groundMat.color.copy(env.ground); G.uGrid.value = 1 - 0.5 * env.snow;
     sun.color.copy(env.sun); sun.intensity = env.si; sun.shadow.intensity = env.sh; hemi.color.copy(env.hemi); hemi.intensity = env.hi;
   };
   setEnv(1);
@@ -83,8 +73,8 @@ diffuseColor.rgb=mix(diffuseColor.rgb,uMinor,l1*.75*fd*uGrid);diffuseColor.rgb=m
     return true;
   }
   function addParts(it, birth) { it._L ||= build(it); for (const p of it._L) pools[p.p].add(p.e, p.c, it.x, it.z, birth, p.w); }
-  function addItem(it, stroke) { items.push(it); hAdd(it); addParts(it, RM ? -100 : U.uClock.value + Math.random() * 0.12); stroke && stroke.push(it); }
-  function rebuildAll(birthFn) { for (const p of Object.values(pools)) p.reset(); HS.clear(); for (const it of items) { hAdd(it); addParts(it, birthFn && !RM ? birthFn(it) : -100); } }
+  function addItem(it, stroke) { lawnDirty = true; items.push(it); hAdd(it); addParts(it, RM ? -100 : U.uClock.value + Math.random() * 0.12); stroke && stroke.push(it); }
+  function rebuildAll(birthFn) { lawnDirty = true; for (const p of Object.values(pools)) p.reset(); HS.clear(); for (const it of items) { hAdd(it); addParts(it, birthFn && !RM ? birthFn(it) : -100); } }
   /* where butterflies go: the tops of flowering plants */
   const topOf = (it) => ({ sunflower: 2, foxglove: it.r * 4.5, lavender: it.r * 2.4, tulip: 0.5, rose: it.r * 1.6 }[it.a] ?? it.r * 0.9);
   function changed() {
@@ -127,8 +117,8 @@ diffuseColor.rgb=mix(diffuseColor.rgb,uMinor,l1*.75*fd*uGrid);diffuseColor.rgb=m
   /* ---------- brush cursor ---------- */
   const unit = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 72 }, (_, i) => new THREE.Vector3(Math.cos((i / 72) * 6.283), 0, Math.sin((i / 72) * 6.283))));
   const lineMat = new THREE.LineBasicMaterial({ color: '#2e2b27', depthTest: false, transparent: true });
-  const brush = new THREE.Group(), disc = new THREE.Mesh(new THREE.CircleGeometry(1, 72).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#d9b38c', transparent: true, opacity: 0.42, depthWrite: false }));
-  disc.position.y = 0.012; const ring = new THREE.LineLoop(unit, lineMat); ring.position.y = 0.03; ring.renderOrder = 11; brush.add(disc, ring); brush.visible = false; scene.add(brush);
+  const brush = new THREE.Group(), disc = new THREE.Mesh(new THREE.CircleGeometry(1, 72).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#f3e7d2', transparent: true, opacity: 0.32, depthWrite: false }));
+  disc.position.y = 0.15; disc.renderOrder = 10; const ring = new THREE.LineLoop(unit, lineMat); ring.position.y = 0.16; ring.renderOrder = 11; brush.add(disc, ring); brush.visible = false; scene.add(brush);
   const cursorR = () => { if (S.erase) return ERASE; const a = BY_ID[S.asset]; return a.place === 'brush' ? BRUSH : a.place === 'tree' ? ((a.h[0] + a.h[1]) / 2) * a.cw : a.place === 'line' ? 0.7 : a.r[1]; };
   function updateBrush(g) {
     if (!g) { brush.visible = false; return; }
@@ -291,6 +281,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,uMinor,l1*.75*fd*uGrid);diffuseColor.rgb=m
       if (camera.position.distanceTo(fly) < 0.02 && controls.target.length() < 0.01) { camera.position.copy(fly); controls.target.set(0, 0, 0); fly = null; }
     }
     controls.update();
+    lawn.update(controls.target); if (lawnDirty) { lawn.setItems(items); lawnDirty = false; }
     dir.set(Math.cos(SUN_EL) * Math.sin(SUN_AZ), Math.sin(SUN_EL), Math.cos(SUN_EL) * Math.cos(SUN_AZ));
     sun.target.position.copy(controls.target); sun.position.copy(controls.target).addScaledVector(dir, 110);
     const ext = Math.round(Math.min(70, Math.max(22, camera.position.distanceTo(controls.target) * 0.62)));
@@ -311,7 +302,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,uMinor,l1*.75*fd*uGrid);diffuseColor.rgb=m
     clear() { if (!items.length) return false; hist.push({ a: 'del', items }); items = []; needRebuild = true; changed(); return true; },
     home: () => home(true),
     dispose() {
-      renderer.setAnimationLoop(null); ro.disconnect(); unsub(); weather.dispose(); critters.dispose();
+      renderer.setAnimationLoop(null); ro.disconnect(); unsub(); weather.dispose(); critters.dispose(); lawn.dispose();
       removeEventListener('keydown', onKeyDown); removeEventListener('keyup', onKeyUp);
       for (const p of [...Object.values(pools), ...Object.values(tPools)]) p.dispose();
       controls.dispose(); renderer.dispose(); view.removeChild(cvs); clearTimeout(saveT);

@@ -3,7 +3,7 @@
 /* place: 'brush' paints a patch of small plants, 'tree' plants one tree per spot,
    'single' drops one object, 'line' lays pieces along the stroke, one every step metres (default 1.2).
    r: footprint radius range in metres. h: tree height range in metres.
-   bloom: butterflies visit it. */
+   bloom: butterflies visit it. mow: [radius as a share of r, how much] shortens the lawn underneath. */
 export const ASSETS = [
   { id: 'oak', name: 'Oak', group: 'Trees', place: 'tree', h: [6.5, 9], cw: 0.34, bark: '#b493a6', leaf: ['#3d6c33', '#4a7b39', '#588942'] },
   { id: 'apple', name: 'Apple', group: 'Trees', place: 'tree', h: [4, 5.5], cw: 0.38, bark: '#a5462f', leaf: ['#4d7c39', '#5c8b42', '#6a974b'], acc: ['#e7a6ad', '#f4e4e0', '#c9584f'], bloom: true },
@@ -30,15 +30,15 @@ export const ASSETS = [
   { id: 'reeds', name: 'Reeds', group: 'Grasses', place: 'brush', r: [0.45, 0.65], leaf: ['#b5553a', '#c46a43', '#a0472f'] },
   { id: 'moss', name: 'Moss', group: 'Grasses', place: 'brush', r: [0.3, 0.45], leaf: ['#7aa462', '#8fb575', '#a3bf7e'] },
 
-  { id: 'boulders', name: 'Boulders', group: 'Stones', place: 'single', r: [0.95, 0.95] },
-  { id: 'standing', name: 'Tall stone', group: 'Stones', place: 'single', r: [0.5, 0.5] },
-  { id: 'outcrop', name: 'Outcrop', group: 'Stones', place: 'single', r: [1.3, 1.3], leaf: ['#5d8f3e', '#6a9a45'] },
-  { id: 'cairn', name: 'Cairn', group: 'Stones', place: 'single', r: [0.45, 0.45] },
-  { id: 'pebbles', name: 'Pebbles', group: 'Stones', place: 'single', r: [1.1, 1.1] },
-  { id: 'stepping', name: 'Stepping stones', group: 'Stones', place: 'line', step: 0.85, r: [0.36, 0.36] },
-  { id: 'log', name: 'Log', group: 'Stones', place: 'single', r: [0.95, 0.95], bark: '#7d5a44', leaf: ['#7aa462', '#8fb575'], acc: ['#d9b48a', '#c98a52'] },
-  { id: 'stump', name: 'Stump', group: 'Stones', place: 'single', r: [0.55, 0.55], bark: '#76533f', leaf: ['#5d8f3e', '#7aa462'], acc: ['#e3c9a0', '#c8443a'] },
-  { id: 'mushroom', name: 'Mushrooms', group: 'Stones', place: 'single', r: [0.35, 0.35], acc: ['#c8443a', '#b8865a', '#e9dccb'] },
+  { id: 'boulders', name: 'Boulders', group: 'Stones', place: 'single', r: [0.95, 0.95], mow: [0.85, 1] },
+  { id: 'standing', name: 'Tall stone', group: 'Stones', place: 'single', r: [0.5, 0.5], mow: [0.75, 1] },
+  { id: 'outcrop', name: 'Outcrop', group: 'Stones', place: 'single', r: [1.3, 1.3], leaf: ['#5d8f3e', '#6a9a45'], mow: [1, 1] },
+  { id: 'cairn', name: 'Cairn', group: 'Stones', place: 'single', r: [0.45, 0.45], mow: [1, 1] },
+  { id: 'pebbles', name: 'Pebbles', group: 'Stones', place: 'single', r: [1.1, 1.1], mow: [1, 0.75] },
+  { id: 'stepping', name: 'Stepping stones', group: 'Stones', place: 'line', step: 0.85, r: [0.36, 0.36], mow: [1.05, 1] },
+  { id: 'log', name: 'Log', group: 'Stones', place: 'single', r: [0.95, 0.95], bark: '#7d5a44', leaf: ['#7aa462', '#8fb575'], acc: ['#d9b48a', '#c98a52'], mow: [0.7, 0.85] },
+  { id: 'stump', name: 'Stump', group: 'Stones', place: 'single', r: [0.55, 0.55], bark: '#76533f', leaf: ['#5d8f3e', '#7aa462'], acc: ['#e3c9a0', '#c8443a'], mow: [1, 0.85] },
+  { id: 'mushroom', name: 'Mushrooms', group: 'Stones', place: 'single', r: [0.35, 0.35], acc: ['#c8443a', '#b8865a', '#e9dccb'], mow: [0.9, 0.6] },
 ];
 export const BY_ID = Object.fromEntries(ASSETS.map((a) => [a.id, a]));
 export const GROUPS = [...new Set(ASSETS.map((a) => a.group))];
@@ -50,12 +50,12 @@ export const ROCK = [
   ['#8f9498', '#83898d', '#9ca1a4'],
 ];
 
-/* Look of each season: sky, ground and light colours, sun and sky strength (si, hi), shadow strength (sh).
+/* Look of each season: sky and light colours, sun and sky strength (si, hi), shadow strength (sh).
    snow, aut, spr and wet drive the foliage shaders and the weather. */
 export const SEASONS = {
-  spring: { n: 'Spring', bg: '#f2f2ec', ground: '#f6f6f1', sun: '#fff8ea', si: 2.4, hemi: '#ffffff', hi: 1.5, sh: 1, snow: 0, aut: 0, spr: 1, wet: 0 },
-  summer: { n: 'Summer', bg: '#f3f1ec', ground: '#f6f5f1', sun: '#fffaf2', si: 2.4, hemi: '#ffffff', hi: 1.5, sh: 1, snow: 0, aut: 0, spr: 0, wet: 0 },
-  monsoon: { n: 'Monsoon', bg: '#e3e6e5', ground: '#e8e9e5', sun: '#eef2f4', si: 1.05, hemi: '#eef3f5', hi: 1.95, sh: 0.35, snow: 0, aut: 0, spr: 0, wet: 1 },
-  autumn: { n: 'Autumn', bg: '#f4f0ea', ground: '#f6f3ee', sun: '#fff1de', si: 2.35, hemi: '#fffaf3', hi: 1.45, sh: 1, snow: 0, aut: 1, spr: 0, wet: 0 },
-  winter: { n: 'Winter', bg: '#e8edf1', ground: '#fbfcfd', sun: '#f2f5ff', si: 2.1, hemi: '#f4f8ff', hi: 1.65, sh: 0.8, snow: 1, aut: 0, spr: 0, wet: 0 },
+  spring: { n: 'Spring', bg: '#f2f2ec', sun: '#fff8ea', si: 2.4, hemi: '#ffffff', hi: 1.5, sh: 1, snow: 0, aut: 0, spr: 1, wet: 0 },
+  summer: { n: 'Summer', bg: '#f3f1ec', sun: '#fffaf2', si: 2.4, hemi: '#ffffff', hi: 1.5, sh: 1, snow: 0, aut: 0, spr: 0, wet: 0 },
+  monsoon: { n: 'Monsoon', bg: '#e3e6e5', sun: '#eef2f4', si: 1.05, hemi: '#eef3f5', hi: 1.95, sh: 0.35, snow: 0, aut: 0, spr: 0, wet: 1 },
+  autumn: { n: 'Autumn', bg: '#f4f0ea', sun: '#fff1de', si: 2.35, hemi: '#fffaf3', hi: 1.45, sh: 1, snow: 0, aut: 1, spr: 0, wet: 0 },
+  winter: { n: 'Winter', bg: '#e8edf1', sun: '#f2f5ff', si: 2.1, hemi: '#f4f8ff', hi: 1.65, sh: 0.8, snow: 1, aut: 0, spr: 0, wet: 0 },
 };
