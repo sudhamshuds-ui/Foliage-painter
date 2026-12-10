@@ -294,10 +294,27 @@ function EraseSections() {
   );
 }
 
+function StyleRow() {
+  const style = useP((s) => s.style);
+  return (
+    <div className="row">
+      <span className="row-label">Style</span>
+      <Segmented
+        className="seg seg-inline"
+        label="Style"
+        value={style}
+        options={[['paint', 'Painterly'], ['poly', 'Low-poly']]}
+        onChange={(v) => store.setState({ style: v })}
+      />
+    </div>
+  );
+}
+
 function SceneSection() {
   const windOn = useP((s) => s.windOn);
   return (
     <Section title="Scene">
+      <StyleRow />
       <FillSlider k="sun" />
       <FillSlider k="elev" />
       <OnOff k="shadows" label="Shadows" />

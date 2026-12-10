@@ -1,6 +1,6 @@
 # Foliage painter
 
-A small three.js tool for painting gardens onto a grid ground: low-poly planting beds, curved beds that follow a chain of rings, leafy trees and stone groupings. Everything casts soft sun shadows and sways in the wind.
+A small three.js tool for painting gardens onto a grid ground: painterly planting beds, curved beds that follow a chain of rings, leafy trees and stone groupings. Everything casts soft sun shadows and sways in the wind.
 
 Built with React, [Base UI](https://base-ui.com), zustand, Sonner and three.js, bundled by Vite.
 
@@ -48,7 +48,7 @@ Press 1 to 5 to switch tools.
 
 - **Bed:** palette (Cottage, Meadow, Shade, Prairie), brush size, density, plant size, height, colour variation, and a mix weight for shrubs, flowers, grasses, spires and groundcover.
 - **Trees:** minimum and maximum height, crown size, spacing, scatter radius.
-- **Scene:** sun angle, sun height, shadows, grid, wind on or off and its strength.
+- **Scene:** style (Painterly or Low-poly), sun angle, sun height, shadows, grid, wind on or off and its strength.
 
 ## Controls
 
@@ -67,3 +67,11 @@ The garden, settings and saved versions are kept in the browser's localStorage.
 - A patched vertex shader adds wind sway and the grow-in animation, and the shadow depth material gets the same patch.
 - A spatial hash stops plants from overlapping when you paint.
 - The ground grid is drawn in the ground shader and fades with distance.
+
+## How the painterly style is drawn
+
+- **Leaf cards.** Crowns, bushes and ground cover are clouds of small square cards. Each card shows a leaf cluster cut from one texture atlas that is painted on a canvas when the page loads (four leaf clusters, a blossom, a grass tuft, a flower spike and reeds). All cards of one kind are a single `InstancedMesh`.
+- **Facing the viewer.** The vertex shader turns every card toward the camera, spins it by a per-card random angle and lets it flutter in the wind. Grass tufts and spikes only turn about the vertical axis. When the shadow map is drawn the same cards face the sun, so shadows are full leaf silhouettes.
+- **Soft volume.** A card's lighting normal is not the card's own: it points out from the clump it belongs to, blended with the whole crown, and is stored as the instance rotation. Light falls across a crown as if it were one soft shape.
+- **Painted ramp.** After three.js lighting and shadows, the fragment shader measures how lit the pixel is and repaints it from a cool, darker shadow colour to a warm yellow highlight. A per-leaf value baked into the atlas nudges that ramp, so the light breaks up stroke by stroke.
+- **Distance.** The card's alpha is raised on smaller mip levels so far-away crowns keep their body, and alpha-to-coverage smooths the cut edges where the browser has multisampling.

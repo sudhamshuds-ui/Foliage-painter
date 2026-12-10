@@ -50,6 +50,7 @@ const DEFAULTS = {
   tool: 'bed',
   pal: 'cottage',
   sp: 'mix',
+  style: 'paint',
   stone: 'trio',
   ssize: 'M',
   ef: 'all',

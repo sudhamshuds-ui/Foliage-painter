@@ -6,8 +6,8 @@ export const PAL={
  prairie:{n:'Prairie',w:{shrub:.25,flower:.7,grass:1.1,spire:.6,ground:.3},shrub:['#6a7d45','#7c8a50','#5d7440'],flower:['#c2668a','#e3974a','#7a58a5','#f0d36a'],grass:['#d8c17a','#c9a96c','#e2d394'],spire:['#b89f7a','#9a7eb2','#c9b7d9'],ground:['#9aa866','#b0b878']}};
 export const TYPES=['shrub','flower','grass','spire','ground'];
 export const RANGE={shrub:[.38,.62],flower:[.3,.46],grass:[.55,.9],spire:[.2,.28],ground:[.26,.42]};
-export const SP={malus:{n:'Malus',leaf:['#4d7c39','#5c8b42','#6a974b'],acc:['#a25a5b','#b97272'],ap:.2,shape:'round',hm:.7,cw:.34},
- quercus:{n:'Quercus',leaf:['#3d6c33','#4a7b39','#588942'],shape:'round',hm:1,cw:.32},
- cedrus:{n:'Cedrus',leaf:['#4b8180','#5a908e','#69a099'],shape:'tier',hm:1,cw:.27},
- pinus:{n:'Pinus',leaf:['#2e5435','#38613f','#284a31'],shape:'cone',hm:1.1,cw:.22}};
+export const SP={malus:{n:'Malus',leaf:['#4d7c39','#5c8b42','#6a974b'],acc:['#a25a5b','#b97272'],ap:.2,shape:'round',hm:.7,cw:.34,bark:'#a5462f'},
+ quercus:{n:'Quercus',leaf:['#3d6c33','#4a7b39','#588942'],shape:'round',hm:1,cw:.32,bark:'#b493a6'},
+ cedrus:{n:'Cedrus',leaf:['#4b8180','#5a908e','#69a099'],shape:'tier',hm:1,cw:.27,bark:'#9a8ca4'},
+ pinus:{n:'Pinus',leaf:['#2e5435','#38613f','#284a31'],shape:'cone',hm:1.1,cw:.22,bark:'#8a5038'}};
 export const STC=['#b9b4aa','#a7a299','#c7c2b8','#99948b'], SB={S:.35,M:.6,L:1};
