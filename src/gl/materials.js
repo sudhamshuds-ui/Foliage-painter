@@ -35,13 +35,10 @@ float sx=length(instanceMatrix[0].xyz)*keep,sy=length(instanceMatrix[1].xyz)*kee
 vec3 hr=normalize(vec3(cR.x,0.,cR.z)+vec3(1e-4,0.,0.));
 vec4 mvPosition=vec4(instanceMatrix[3].xyz+hr*(transformed.x*sx+(hs-.5)*.5*transformed.y*sy)+vec3(0.,transformed.y*sy,0.),1.);`,
 ];
-/* gusts: wide bands of stronger wind rolling across the garden, shared by the lawn and the plants */
-export const GUST = `float gust(vec2 p,float t){vec2 D=vec2(.92,.39);float x=dot(p,D)-t*3.,y=dot(p,vec2(-D.y,D.x));
-float w=.5+.5*sin(x*.42+sin(y*.16)*1.9);w*=.55+.45*sin(x*.13+y*.06+1.3);return w*w;}`;
 const GROW_WIND = `
 float gt=clamp((uClock-aGrow.z)/.32,0.,1.)-1.;float g=1.+1.9*gt*gt*gt+.9*gt*gt;
 mvPosition.xz=aGrow.xy+(mvPosition.xz-aGrow.xy)*g;mvPosition.y*=g;
-float hh=max(mvPosition.y,0.);float w=uWind*uWM*.05*hh*(.55+1.1*gust(mvPosition.xz,uTime));float ph=uTime*1.6+mvPosition.x*.35+mvPosition.z*.25;
+float hh=max(mvPosition.y,0.);float w=uWind*uWM*.05*hh;float ph=uTime*1.6+mvPosition.x*.35+mvPosition.z*.25;
 mvPosition.x+=w*(sin(ph)+.4*sin(ph*2.3+1.));mvPosition.z+=w*.6*cos(ph*.8);`;
 const PROJECT = '\nmvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;';
 /* the world normal that snow reads: cards keep theirs in the instance rotation */
@@ -107,7 +104,7 @@ export function patch(mat, wm, card = 0, surf = '') {
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U, { uWM: { value: wm } });
     let vs = sh.vertexShader
-      .replace('#include <common>', `#include <common>\nuniform float uTime,uClock,uWind,uWM,uSnow,uAut;\nattribute vec4 aGrow;\n${GUST}${std ? '\n' + VARY : ''}`)
+      .replace('#include <common>', `#include <common>\nuniform float uTime,uClock,uWind,uWM,uSnow,uAut;\nattribute vec4 aGrow;${std ? '\n' + VARY : ''}`)
       .replace('#include <project_vertex>', PLACE[card] + GROW_WIND + (std ? '\nvWP=mvPosition.xyz;' : '') + PROJECT + (std ? `\nvKind=kd;vHash=hs;vAux=aGrow.w;vLP=transformed;vLN=${card ? 'vec3(0.,0.,1.)' : 'objectNormal'};${WN[card]}` : ''));
     /* pick the tile: code 0 is any of the four leaf clusters, 1..12 the tiles after them */
     if (card) vs = vs.replace('#include <uv_vertex>', `#include <uv_vertex>

@@ -118,7 +118,7 @@ export function createEngine(view) {
   const unit = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 72 }, (_, i) => new THREE.Vector3(Math.cos((i / 72) * 6.283), 0, Math.sin((i / 72) * 6.283))));
   const lineMat = new THREE.LineBasicMaterial({ color: '#2e2b27', depthTest: false, transparent: true });
   const brush = new THREE.Group(), disc = new THREE.Mesh(new THREE.CircleGeometry(1, 72).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#f3e7d2', transparent: true, opacity: 0.32, depthWrite: false }));
-  disc.position.y = 0.3; disc.renderOrder = 10; const ring = new THREE.LineLoop(unit, lineMat); ring.position.y = 0.31; ring.renderOrder = 11; brush.add(disc, ring); brush.visible = false; scene.add(brush);
+  disc.position.y = 0.15; disc.renderOrder = 10; const ring = new THREE.LineLoop(unit, lineMat); ring.position.y = 0.16; ring.renderOrder = 11; brush.add(disc, ring); brush.visible = false; scene.add(brush);
   const cursorR = () => { if (S.erase) return ERASE; const a = BY_ID[S.asset]; return a.place === 'brush' ? BRUSH : a.place === 'tree' ? ((a.h[0] + a.h[1]) / 2) * a.cw : a.place === 'line' ? 0.7 : a.r[1]; };
   function updateBrush(g) {
     if (!g) { brush.visible = false; return; }
