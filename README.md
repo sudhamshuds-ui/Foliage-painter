@@ -2,17 +2,35 @@
 
 A small three.js tool for painting gardens onto a grid ground: low-poly planting beds, curved beds that follow a chain of rings, leafy trees and stone groupings. Everything casts soft sun shadows and sways in the wind.
 
-It is a single `index.html` with no build step. three.js loads from the jsDelivr CDN.
+Built with React, [Base UI](https://base-ui.com), zustand, Sonner and three.js, bundled by Vite.
 
 ## Run it
 
-Open `index.html` through any static server, for example:
-
 ```bash
-python3 -m http.server 8000
+npm install
 ```
 
-Then visit http://localhost:8000.
+```bash
+npm run dev
+```
+
+`npm run build` writes the static site to `dist/`. `vercel.json` tells Vercel to build with Vite and serve `dist/`.
+
+## Layout
+
+| File | What it holds |
+| --- | --- |
+| `src/engine.js` | The three.js scene, instanced foliage, painting tools and keyboard shortcuts |
+| `src/data.js` | Palettes, plant footprints, tree species and stone sizes |
+| `src/store.js` | The zustand store: every parameter, its slider range, and saving to localStorage |
+| `src/App.jsx` | Tool bar, settings panel, saved versions, dock and toasts |
+| `src/ui/controls.jsx` | Fill-bar slider, segmented and Off/On controls, collapsible sections (all Base UI) |
+
+## Panel
+
+- **Copy parameters** copies every setting as JSON.
+- **Save version** stores the garden and settings with a thumbnail. Click a thumbnail to load it; loading can be undone.
+- Sections change with the tool, and Scene (sun, shadows, grid, wind) is always there.
 
 ## Tools
 
@@ -30,7 +48,7 @@ Press 1 to 5 to switch tools.
 
 - **Bed:** palette (Cottage, Meadow, Shade, Prairie), brush size, density, plant size, height, colour variation, and a mix weight for shrubs, flowers, grasses, spires and groundcover.
 - **Trees:** minimum and maximum height, crown size, spacing, scatter radius.
-- **Scene:** sun angle, sun height, wind strength.
+- **Scene:** sun angle, sun height, shadows, grid, wind on or off and its strength.
 
 ## Controls
 
@@ -40,7 +58,7 @@ Press 1 to 5 to switch tools.
 - Ctrl/Cmd + Z: undo
 - On a touchscreen: one finger paints, two fingers orbit and zoom
 
-The garden and settings are saved in the browser's localStorage.
+The garden, settings and saved versions are kept in the browser's localStorage.
 
 ## How it is built
 
