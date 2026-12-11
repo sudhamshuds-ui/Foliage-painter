@@ -1,34 +1,33 @@
-import { useLayoutEffect, useRef } from 'react';
 import { Collapsible } from '@base-ui/react/collapsible';
-import { ToggleGroup } from '@base-ui/react/toggle-group';
-import { Toggle } from '@base-ui/react/toggle';
-import { ChevronIcon } from './icons.jsx';
+import { Select } from '@base-ui/react/select';
+import { ChevronIcon, CheckIcon } from './icons.jsx';
 
-/* Single-choice segmented control. An empty selection is ignored so one option always stays pressed.
-   One indicator sits under the pressed option and glides to the next, so the change reads as a move. */
-export function Segmented({ value, options, onChange, className = 'seg', label }) {
-  const box = useRef(null), ind = useRef(null);
-  useLayoutEffect(() => {
-    const place = () => {
-      const on = box.current?.querySelector('[data-pressed]');
-      if (!on || !ind.current) return;
-      ind.current.style.width = `${on.offsetWidth}px`;
-      ind.current.style.transform = `translateX(${on.offsetLeft}px)`;
-    };
-    place();
-    const ro = new ResizeObserver(place); ro.observe(box.current);
-    return () => ro.disconnect();
-  }, [value]);
+/* A labelled row with a dropdown on the right. options: [value, text, swatch background]. */
+export function Picker({ label, value, options, onChange }) {
+  const items = Object.fromEntries(options.map(([v, t]) => [v, t]));
   return (
-    <ToggleGroup ref={box} className={className} value={[value]} aria-label={label} onValueChange={(v) => v.length && onChange(v[0])}>
-      <span ref={ind} className="seg-ind" aria-hidden="true" />
-      {options.map(([v, text, Icon]) => (
-        <Toggle key={v} value={v} className="seg-item">
-          {Icon && <Icon className="seg-icon" />}
-          <span className="seg-label">{text}</span>
-        </Toggle>
-      ))}
-    </ToggleGroup>
+    <Select.Root value={value} items={items} onValueChange={(v) => v != null && onChange(v)}>
+      <div className="pick-row">
+        <Select.Label className="pick-label">{label}</Select.Label>
+        <Select.Trigger className="pick-trigger">
+          <Select.Value />
+          <Select.Icon className="pick-chev"><ChevronIcon /></Select.Icon>
+        </Select.Trigger>
+      </div>
+      <Select.Portal>
+        <Select.Positioner className="pick-pos" side="bottom" align="end" sideOffset={8} alignItemWithTrigger={false}>
+          <Select.Popup className="pick-popup">
+            {options.map(([v, text, sw]) => (
+              <Select.Item key={v} value={v} className="pick-item">
+                <Select.ItemIndicator className="pick-check"><CheckIcon /></Select.ItemIndicator>
+                <span className="pick-swatch" style={{ background: sw }} />
+                <Select.ItemText>{text}</Select.ItemText>
+              </Select.Item>
+            ))}
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
   );
 }
 

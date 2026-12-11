@@ -4,8 +4,8 @@ import { Toggle } from '@base-ui/react/toggle';
 import { createEngine } from './engine.js';
 import { store, useP } from './store.js';
 import { ASSETS, BY_ID, GROUPS, SEASONS } from './data.js';
-import { Segmented, Section } from './ui/controls.jsx';
-import { CloseIcon, LeafIcon, EraserIcon, SEASON_ICONS } from './ui/icons.jsx';
+import { Picker, Section } from './ui/controls.jsx';
+import { CloseIcon, LeafIcon, EraserIcon } from './ui/icons.jsx';
 
 const HINT = { brush: 'Drag to paint a patch', tree: 'Click or drag to plant', single: 'Click to place', line: 'Drag to lay a row' };
 const narrow = () => typeof innerWidth === 'number' && innerWidth < 640;
@@ -85,14 +85,21 @@ function Panel() {
   );
 }
 
+/* a small strip of each season's colours, shown beside its name */
+const SWATCH = {
+  spring: 'linear-gradient(90deg, #8fc46a, #c6dd7a 45%, #f2b8c8)',
+  summer: 'linear-gradient(90deg, #3f7a3a, #7fae4c 50%, #f1d36a)',
+  monsoon: 'linear-gradient(90deg, #4b6a73, #7fa39f 50%, #c9d6d8)',
+  autumn: 'linear-gradient(90deg, #a8452c, #e2873a 50%, #f1c75a)',
+  winter: 'linear-gradient(90deg, #9fb3c9, #dbe5ef 50%, #ffffff)',
+};
 function Seasons() {
   const season = useP((s) => s.season);
   return (
-    <Segmented
-      className="seg-season"
+    <Picker
       label="Season"
       value={season}
-      options={Object.entries(SEASONS).map(([k, v]) => [k, v.n, SEASON_ICONS[k]])}
+      options={Object.entries(SEASONS).map(([k, v]) => [k, v.n, SWATCH[k]])}
       onChange={(v) => store.setState({ season: v })}
     />
   );
