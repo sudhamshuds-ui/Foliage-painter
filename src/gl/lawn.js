@@ -51,7 +51,7 @@ export function createLawn(scene, { coarse = false } = {}) {
 vec3 lc=lawnCol(vW.xz,0.);float mw=mowAt(vW.xz);
 diffuseColor.rgb=mix(lc*.86,mix(lc,vec3(.62,.55,.42),.35*(1.-uSnow)),mw*.6);`);
   };
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(600, 600).rotateX(-Math.PI / 2), groundMat);
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400).rotateX(-Math.PI / 2), groundMat);
   plane.receiveShadow = true; scene.add(plane);
 
   /* ---------- blades ---------- */

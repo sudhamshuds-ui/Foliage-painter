@@ -124,14 +124,14 @@ const B = {
   },
   rose(R, it, L, a) {
     const r = it.r; B.bush(R, it, L, a);
-    heads(R, L, it, 5 + ((R() * 5) | 0), r * 0.75, r * 0.9, r * 1.45, r * 0.42, [pick(R, a.acc)], K.bloom + TL.rose);
+    heads(R, L, it, 7 + ((R() * 5) | 0), r * 0.75, r * 0.9, r * 1.45, r * 0.26, [pick(R, a.acc)], K.bloom + TL.rose);
   },
   lavender(R, it, L, a) {
     const r = it.r, col = pick(R, a.acc);
     dome(R, L, it.x, r * 0.3, it.z, r * 0.85, r * 0.45, r * 0.85, 12, r * 0.5, leafC(R, a), 0.9, { floor: -0.2, w: K.bloom });
     for (let i = 0, n = 9 + ((R() * 6) | 0); i < n; i++) {
       const an = R() * 6.283, d = Math.sqrt(R()) * r * 0.55; _n.set(Math.cos(an) * 0.5, 1, Math.sin(an) * 0.5).normalize();
-      card(L, 'tuft', it.x + Math.cos(an) * d, r * 0.15, it.z + Math.sin(an) * d, r * 0.45, r * (1.9 + R() * 0.9), _n, jc(R, col, 0.6), 1 + R() * 0.1, K.bloom + TL.spike);
+      card(L, 'tuft', it.x + Math.cos(an) * d, r * 0.15, it.z + Math.sin(an) * d, r * 0.4, r * (1.6 + R() * 0.7), _n, jc(R, col, 0.6), 1 + R() * 0.1, K.bloom + TL.spike);
     }
   },
   fern(R, it, L, a) {
@@ -157,7 +157,7 @@ const B = {
       _n.set(Math.cos(an) * 0.3, 1, Math.sin(an) * 0.3).normalize();
       card(L, 'tuft', x, 0, z, 0.55 + R() * 0.15, h, _n, jc(R, pick(R, a.leaf)), 0.95, K.bloom + TL.stalk);
       _n.set(0.2, 0.5, 1).normalize();
-      const hd = 0.5 + R() * 0.12; card(L, 'card', x, h * 0.97, z, hd, hd, _n, jc(R, pick(R, a.acc), 0.4), 1.08, K.bloom + TL.sunhead);
+      const hd = 0.3 + R() * 0.08; card(L, 'card', x, h * 0.97, z, hd, hd, _n, jc(R, pick(R, a.acc), 0.4), 1.08, K.bloom + TL.sunhead);
     }
   },
   tulip(R, it, L, a) {
@@ -166,19 +166,19 @@ const B = {
       const an = R() * 6.283, d = Math.sqrt(R()) * it.r * 0.6, x = it.x + Math.cos(an) * d, z = it.z + Math.sin(an) * d, h = 0.36 + R() * 0.16;
       _n.set(Math.cos(an) * 0.4, 1, Math.sin(an) * 0.4).normalize();
       card(L, 'tuft', x, 0, z, 0.24, h, _n, jc(R, pick(R, a.leaf)), 0.95, K.bloom + TL.stalk);
-      const cs = 0.17 + R() * 0.03; card(L, 'card', x, h * 0.98, z, cs, cs, _n, jc(R, col, 0.4), 1.06, K.bloom + TL.tulip);
+      const cs = 0.11 + R() * 0.02; card(L, 'card', x, h * 0.98, z, cs, cs, _n, jc(R, col, 0.4), 1.06, K.bloom + TL.tulip);
     }
   },
   daisy(R, it, L, a) {
     const r = it.r;
     dome(R, L, it.x, r * 0.28, it.z, r, r * 0.42, r, Math.round(14 + r * 30), r * 0.55, leafC(R, a), 0.88, { floor: -0.25, w: K.bloom });
-    heads(R, L, it, 8 + ((R() * 7) | 0), r * 0.85, r * 0.45, r * 0.72, r * 0.42, a.acc, K.bloom + TL.daisy);
+    heads(R, L, it, 12 + ((R() * 8) | 0), r * 0.85, r * 0.45, r * 0.72, r * 0.26, a.acc, K.bloom + TL.daisy);
   },
   wild(R, it, L, a) {
     const r = it.r;
     dome(R, L, it.x, r * 0.15, it.z, r * 1.1, r * 0.38, r * 1.1, Math.round(16 + r * 34), r * 0.6, leafC(R, a), 0.92, { floor: -0.1, w: K.bloom });
-    heads(R, L, it, 7 + ((R() * 6) | 0), r * 0.9, r * 0.38, r * 0.55, r * 0.32, a.acc, K.bloom + TL.blossom);
-    heads(R, L, it, 2 + ((R() * 3) | 0), r * 0.8, r * 0.38, r * 0.5, r * 0.3, a.acc.slice(-1), K.bloom + TL.daisy);
+    heads(R, L, it, 10 + ((R() * 6) | 0), r * 0.9, r * 0.38, r * 0.55, r * 0.22, a.acc, K.bloom + TL.blossom);
+    heads(R, L, it, 3 + ((R() * 3) | 0), r * 0.8, r * 0.38, r * 0.5, r * 0.2, a.acc.slice(-1), K.bloom + TL.daisy);
   },
 
   grass(R, it, L, a) {
@@ -258,7 +258,7 @@ const B = {
       card(L, 'card', it.x + dx * u, rad * 1.85, it.z + dz * u, s, s, _n, jc(R, pick(R, a.leaf)), 0.95, K.ever);
     }
     const mc = pick(R, a.acc);
-    for (let i = 0, n = 2 + ((R() * 3) | 0); i < n; i++) { const u = (R() - 0.5) * len * 0.7, sd = R() < 0.5 ? 1 : -1; shroom(R, L, it.x + dx * u - dz * rad * 1.1 * sd, it.z + dz * u + dx * rad * 1.1 * sd, 0.05 + R() * 0.03, 0.07 + R() * 0.05, mc, 0); }
+    for (let i = 0, n = 2 + ((R() * 3) | 0); i < n; i++) { const u = (R() - 0.5) * len * 0.7, sd = R() < 0.5 ? 1 : -1; shroom(R, L, it.x + dx * u - dz * rad * 1.1 * sd, it.z + dz * u + dx * rad * 1.1 * sd, 0.025 + R() * 0.02, 0.04 + R() * 0.03, mc, 0); }
     tufts(R, L, it.x, it.z, 0.9, 3, 0.3);
   },
   stump(R, it, L, a) {
@@ -267,13 +267,13 @@ const B = {
     for (let i = 0, n = 4 + ((R() * 2) | 0); i < n; i++) { const an = (i / n) * 6.283 + R() * 0.5, d = r * (1.5 + R() * 0.6); branch(L, it.x + Math.cos(an) * r * 0.5, h * 0.3, it.z + Math.sin(an) * r * 0.5, it.x + Math.cos(an) * d, -0.02, it.z + Math.sin(an) * d, r * 0.32, bark); }
     dome(R, L, it.x + r * 0.3, h * 0.55, it.z, r * 0.7, h * 0.4, r * 0.7, 6, 0.16, () => jc(R, pick(R, a.leaf)), 0.9, { floor: 0, w: K.ever });
     const mc = pick(R, a.acc);
-    for (let i = 0, n = 2 + ((R() * 3) | 0); i < n; i++) { const an = R() * 6.283, d = r * (1.15 + R() * 0.5); shroom(R, L, it.x + Math.cos(an) * d, it.z + Math.sin(an) * d, 0.05 + R() * 0.04, 0.08 + R() * 0.07, mc, mc === '#c8443a' ? 1 : 0); }
+    for (let i = 0, n = 2 + ((R() * 3) | 0); i < n; i++) { const an = R() * 6.283, d = r * (1.15 + R() * 0.5); shroom(R, L, it.x + Math.cos(an) * d, it.z + Math.sin(an) * d, 0.03 + R() * 0.025, 0.045 + R() * 0.04, mc, mc === '#c8443a' ? 1 : 0); }
     _n.set(0.4, 1, 0.2).normalize(); card(L, 'tuft', it.x - r * 1.4, 0, it.z + r * 0.6, 0.6, 0.5, _n, jc(R, pick(R, a.leaf)), 0.95, K.grass + TL.fern);
     tufts(R, L, it.x, it.z, 0.6, 3, 0.26);
   },
   mushroom(R, it, L, a) {
     const col = pick(R, a.acc), spots = col === '#c8443a' ? 1 : 0;
-    for (let i = 0, n = 3 + ((R() * 4) | 0); i < n; i++) { const an = R() * 6.283, d = i ? 0.08 + R() * 0.22 : 0; shroom(R, L, it.x + Math.cos(an) * d, it.z + Math.sin(an) * d, 0.07 + R() * 0.07, 0.1 + R() * 0.14, col, spots); }
+    for (let i = 0, n = 3 + ((R() * 4) | 0); i < n; i++) { const an = R() * 6.283, d = i ? 0.05 + R() * 0.12 : 0; shroom(R, L, it.x + Math.cos(an) * d, it.z + Math.sin(an) * d, 0.035 + R() * 0.035, 0.05 + R() * 0.07, col, spots); }
     dome(R, L, it.x, 0.02, it.z, 0.35, 0.06, 0.35, 8, 0.16, () => jc(R, '#7aa462'), 0.9, { floor: 0, w: K.ever });
     tufts(R, L, it.x, it.z, 0.3, 2, 0.2);
   },

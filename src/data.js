@@ -38,7 +38,7 @@ export const ASSETS = [
   { id: 'stepping', name: 'Stepping stones', group: 'Stones', place: 'line', step: 0.85, r: [0.36, 0.36], mow: [1.05, 1] },
   { id: 'log', name: 'Log', group: 'Stones', place: 'single', r: [0.95, 0.95], bark: '#7d5a44', leaf: ['#7aa462', '#8fb575'], acc: ['#d9b48a', '#c98a52'], mow: [0.7, 0.85] },
   { id: 'stump', name: 'Stump', group: 'Stones', place: 'single', r: [0.55, 0.55], bark: '#76533f', leaf: ['#5d8f3e', '#7aa462'], acc: ['#e3c9a0', '#c8443a'], mow: [1, 0.85] },
-  { id: 'mushroom', name: 'Mushrooms', group: 'Stones', place: 'single', r: [0.35, 0.35], acc: ['#c8443a', '#b8865a', '#e9dccb'], mow: [0.9, 0.6] },
+  { id: 'mushroom', name: 'Mushrooms', group: 'Stones', place: 'single', r: [0.25, 0.25], acc: ['#c8443a', '#b8865a', '#e9dccb'], mow: [1.2, 1] },
 ];
 export const BY_ID = Object.fromEntries(ASSETS.map((a) => [a.id, a]));
 export const GROUPS = [...new Set(ASSETS.map((a) => a.group))];

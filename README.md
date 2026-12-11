@@ -61,7 +61,7 @@ Evergreens (cedar, pine, cypress, hedge, moss) keep their colour all year.
 ## Controls
 
 - Left drag: place the chosen asset
-- Right drag: orbit. Shift + right drag: pan. Scroll: zoom. The camera stays in a bird's-eye band: zoom, tilt and pan are limited around the starting view
+- Right drag: orbit. Shift + right drag: pan. Scroll: zoom. The camera stays in a bird's-eye band: zoom (22 to 64 m), tilt and pan are limited around the starting view, never far enough out to see the misty horizon
 - Hold Space and left drag: orbit
 - Ctrl/Cmd + Z: undo
 - On a touchscreen: one finger places, two fingers orbit and zoom

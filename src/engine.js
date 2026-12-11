@@ -22,17 +22,21 @@ export function createEngine(view) {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   view.appendChild(renderer.domElement);
   const cvs = renderer.domElement, scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 600);
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 1200);
   const controls = new OrbitControls(camera, cvs);
   controls.enableDamping = true; controls.minPolarAngle = 0.72; controls.maxPolarAngle = 1.12;
   controls.mouseButtons = { LEFT: null, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
   controls.touches = { ONE: null, TWO: THREE.TOUCH.DOLLY_ROTATE };
   let fly = null;
   /* one bird's-eye view: zoom and tilt stay in a band around it, scaled up on tall screens */
+  let fogAt = [240, 380];
   const view0 = () => (innerWidth / innerHeight < 0.9 ? 1.7 : 1);
   const home = (glide) => {
     const k = view0(), p = new THREE.Vector3(19.5 * k, 18.5 * k, 25 * k);
-    controls.minDistance = 22 * k; controls.maxDistance = 56 * k;
+    /* furthest out still keeps the fogged horizon off screen: at the lowest tilt the top corners of the view
+       land about 200 m away, and the fog only begins past that */
+    controls.minDistance = 22 * k; controls.maxDistance = 64 * k; fogAt = [240 * k, 380 * k];
+    if (scene.fog) { scene.fog.near = fogAt[0]; scene.fog.far = fogAt[1]; }
     if (glide === true && !RM) { fly = p; return; }
     fly = null; camera.position.copy(p); controls.target.set(0, 0, 0); controls.update();
   };
@@ -58,7 +62,7 @@ export function createEngine(view) {
     for (const n of ['snow', 'aut', 'spr', 'wet', 'si', 'hi', 'sh']) env[n] += (t[n] - env[n]) * k;
     for (const n of ['bg', 'sun', 'hemi']) env[n].lerp(new THREE.Color(t[n]), k);
     U.uSnow.value = env.snow; U.uAut.value = env.aut; U.uSpr.value = env.spr; U.uWet.value = env.wet;
-    scene.background = env.bg; scene.fog = scene.fog || new THREE.Fog(env.bg, 80, 190); scene.fog.color.copy(env.bg);
+    scene.background = env.bg; scene.fog = scene.fog || new THREE.Fog(env.bg, fogAt[0], fogAt[1]); scene.fog.color.copy(env.bg);
     sun.color.copy(env.sun); sun.intensity = env.si; sun.shadow.intensity = env.sh; hemi.color.copy(env.hemi); hemi.intensity = env.hi;
   };
   setEnv(1);
