@@ -24,12 +24,15 @@ export function createEngine(view) {
   const cvs = renderer.domElement, scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 600);
   const controls = new OrbitControls(camera, cvs);
-  controls.enableDamping = true; controls.maxPolarAngle = 1.38; controls.minDistance = 4; controls.maxDistance = 150;
+  controls.enableDamping = true; controls.minPolarAngle = 0.72; controls.maxPolarAngle = 1.12;
   controls.mouseButtons = { LEFT: null, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
   controls.touches = { ONE: null, TWO: THREE.TOUCH.DOLLY_ROTATE };
   let fly = null;
+  /* one bird's-eye view: zoom and tilt stay in a band around it, scaled up on tall screens */
+  const view0 = () => (innerWidth / innerHeight < 0.9 ? 1.7 : 1);
   const home = (glide) => {
-    const k = innerWidth / innerHeight < 0.9 ? 1.7 : 1, p = new THREE.Vector3(24 * k, 23 * k, 31 * k);
+    const k = view0(), p = new THREE.Vector3(19.5 * k, 18.5 * k, 25 * k);
+    controls.minDistance = 22 * k; controls.maxDistance = 56 * k;
     if (glide === true && !RM) { fly = p; return; }
     fly = null; camera.position.copy(p); controls.target.set(0, 0, 0); controls.update();
   };
@@ -82,7 +85,7 @@ export function createEngine(view) {
     for (const i of items) c[kindOf(i)]++;
     spots = items.filter((i) => BY_ID[i.a].bloom && BY_ID[i.a].place !== 'tree').map((i) => ({ x: i.x, y: topOf(i), z: i.z }));
     store.setState({ stats: c, canUndo: hist.length > 0 });
-    clearTimeout(saveT); saveT = setTimeout(() => saveJSON('fp-garden-v2', serialize()), 500);
+    clearTimeout(saveT); saveT = setTimeout(() => saveJSON('fp-garden-v3', serialize()), 500);
   }
 
   /* ---------- placing ---------- */
@@ -242,26 +245,9 @@ export function createEngine(view) {
     if (s.asset !== prev.asset || s.erase !== prev.erase) brush.visible = false;
   });
 
-  /* ---------- start: a demo garden ---------- */
-  function demo() {
-    const R = rng(4), mix = [['bush', 1], ['rose', 0.6], ['lavender', 0.55], ['fern', 0.4], ['foxglove', 0.45], ['daisy', 0.5], ['wild', 0.6], ['grass', 0.6], ['tulip', 0.4], ['moss', 0.5], ['sunflower', 0.12], ['reeds', 0.2]];
-    const tot = mix.reduce((a, b) => a + b[1], 0);
-    const curve = new THREE.CatmullRomCurve3([[-15, 5], [-11, -1], [-4, -2.5], [0, 2], [3.5, 7.5], [9.5, 7], [12.5, 1], [10, -5]].map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
-    const steps = Math.ceil(curve.getLength() / 0.35);
-    for (let i = 0; i <= steps; i++) {
-      const p = curve.getPointAt(i / steps), rad = 1.5 + Math.sin(i * 0.21) * 0.4;
-      for (let k = 0; k < 4; k++) {
-        let w = R() * tot, j = 0; while (w > mix[j][1]) { w -= mix[j][1]; j++; }
-        const an = R() * 6.283, d = Math.sqrt(R()) * rad, it = mkItem(mix[j][0], p.x + Math.cos(an) * d, p.z + Math.sin(an) * d, R);
-        if (free(it.x, it.z, it.r, 0.72)) addItem(it);
-      }
-    }
-    for (const [id, x, z] of [['oak', -6, 9], ['cedar', 4, -6], ['apple', -17, -5], ['pine', 17, 9], ['cherry', -1, -9.5], ['birch', -13, 12], ['willow', 14, -10], ['cypress', 7, 12.5], ['cypress', 9, 13.5]]) addItem(mkItem(id, x, z, R));
-    for (const [id, x, z] of [['boulders', 6, 1.5], ['pebbles', -8, 2.5], ['log', 2, -12], ['mushroom', -4, 7.2], ['standing', -9.5, -6]]) addItem(mkItem(id, x, z, R));
-    for (let i = 0; i < 6; i++) addItem(mkItem('hedge', -21 + i * 1.2, -12, R, 0));
-  }
-  const saved = loadJSON('fp-garden-v2');
-  if (Array.isArray(saved) && saved.length) { items = valid(saved); rebuildAll(sweep); } else demo();
+  /* ---------- start: the saved garden, or bare lawn ---------- */
+  const saved = loadJSON('fp-garden-v3');
+  if (Array.isArray(saved) && saved.length) { items = valid(saved); rebuildAll(sweep); }
   hist = []; changed();
 
   function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); weather.setPixelRatio(renderer.getPixelRatio()); }
@@ -280,6 +266,7 @@ export function createEngine(view) {
       const k = 1 - Math.exp(-dt / 0.12); camera.position.lerp(fly, k); controls.target.multiplyScalar(1 - k);
       if (camera.position.distanceTo(fly) < 0.02 && controls.target.length() < 0.01) { camera.position.copy(fly); controls.target.set(0, 0, 0); fly = null; }
     }
+    if (controls.target.lengthSq() > 900) { const c = controls.target.clone().setLength(30); camera.position.add(c.clone().sub(controls.target)); controls.target.copy(c); }
     controls.update();
     lawn.update(controls.target); if (lawnDirty) { lawn.setItems(items); lawnDirty = false; }
     dir.set(Math.cos(SUN_EL) * Math.sin(SUN_AZ), Math.sin(SUN_EL), Math.cos(SUN_EL) * Math.cos(SUN_AZ));

@@ -1,7 +1,8 @@
 /* VOICE: a calm studio tool, the landscape architect's model table
    IDEA: a planting plan on graph paper that grows into a painted 3D garden, picked from a tray of assets
    PICTURE: the full-bleed WebGL garden; the asset tray floats over it as a light sheet
-   COLOUR and TYPE: paper white ground, plant greens, near-black dock; Geist
+   COLOUR and TYPE: painted lawn, plant greens, near-black dock; Geist
+  SPACING: an 8px grid (4px only inside small controls)
    LAYOUT: canvas fills the screen; asset tray on the right, black pill dock bottom left */
 :root {
   color-scheme: light;
@@ -50,30 +51,32 @@ button:disabled { opacity: 0.4; cursor: default; }
 
 /* Season switch: five equal segments */
 .seg-item { display: inline-flex; align-items: center; justify-content: center; }
-.seg-season { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 3px; border-radius: 11px; background: var(--soft); }
-.seg-season .seg-item { height: 32px; border-radius: 8px; color: var(--mute); font-weight: 500; font-size: 12.5px; padding: 0 2px; }
+.seg-season { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--soft); }
+.seg-season .seg-item { height: 32px; border-radius: 8px; color: var(--mute); font-weight: 500; font-size: 12.5px; padding: 0; transition: transform 160ms var(--ease-out), color 150ms ease; }
 .seg-season .seg-item[data-pressed] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04); }
 
 /* Panel */
 .panel {
-  position: fixed; top: 12px; right: 12px; bottom: 12px; z-index: 3;
-  width: 312px; max-height: calc(100dvh - 24px); height: fit-content;
-  display: flex; flex-direction: column; border-radius: 18px; overflow: hidden;
+  position: fixed; top: 16px; right: 16px; bottom: 16px; z-index: 3;
+  width: 336px; max-height: calc(100dvh - 32px); height: fit-content;
+  display: flex; flex-direction: column; border-radius: 16px; overflow: hidden;
   transform-origin: top right;
 }
 @starting-style { .panel { opacity: 0; transform: scale(0.97); } }
 .panel { transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
-.panel-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px 8px 16px; }
-.panel-head h1 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
-.panel-scroll { overflow: auto; overscroll-behavior: contain; padding: 2px 12px 12px; display: grid; gap: 8px; }
-.panel-open { position: fixed; top: 12px; right: 12px; z-index: 3; height: 44px; padding: 0 15px; border-radius: 13px; display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 8px 8px 16px; }
+.panel-head h1 { margin: 0; font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; }
+.panel-scroll { overflow: auto; overscroll-behavior: contain; padding: 0 16px 8px; display: grid; gap: 8px; }
+.panel-open { position: fixed; top: 16px; right: 16px; z-index: 3; height: 40px; padding: 0 16px; border-radius: 12px; display: inline-flex; align-items: center; gap: 8px; font-weight: 500; transform-origin: top right; }
+@starting-style { .panel-open { opacity: 0; transform: scale(0.97); } }
+.panel-open { transition: opacity 200ms var(--ease-out), transform 160ms var(--ease-out); }
 .icon-btn { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: var(--mute); }
-.hint { display: flex; justify-content: space-between; gap: 8px; margin: 0; padding: 2px 2px 0; color: var(--mute); font-size: 12.5px; }
+.hint { display: flex; justify-content: space-between; gap: 8px; margin: 0; padding: 0 0 8px; color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
 .hint b { color: var(--ink); font-weight: 500; }
 
 /* Collapsible sections */
-.sec { border-top: 1px solid var(--line); padding-top: 2px; }
-.sec-head { width: 100%; height: 38px; display: flex; align-items: center; justify-content: space-between; padding: 0 4px 0 2px; color: var(--mute); font-weight: 500; font-size: 14px; }
+.sec { border-top: 1px solid var(--line); }
+.sec-head { width: 100%; height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 0; color: var(--mute); font-weight: 500; font-size: 14px; transition: color 150ms ease; }
 .sec-head:active:not(:disabled) { transform: none; }
 .sec-chev { transition: transform 200ms var(--ease-out); }
 .sec-head:not([data-panel-open]) .sec-chev { transform: rotate(180deg); }
@@ -83,20 +86,20 @@ button:disabled { opacity: 0.4; cursor: default; }
 .sec-body { padding-bottom: 8px; }
 
 /* Asset tiles: thumbnail over name, three to a row */
-.assets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.asset { display: grid; gap: 4px; padding: 3px; border-radius: 12px; text-align: center; }
-.asset-img { display: block; aspect-ratio: 1; border-radius: 9px; overflow: hidden; background: var(--tile); }
+.assets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.asset { display: grid; gap: 4px; padding: 4px; border-radius: 12px; text-align: center; transition: transform 160ms var(--ease-out), background-color 150ms ease; }
+.asset-img { display: block; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--tile); }
 .asset-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
 @starting-style { .asset-img img { opacity: 0; } }
 .asset-img img { transition: opacity 240ms var(--ease-out); }
-.asset-name { font-size: 12px; color: var(--mute); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 1px; }
+.asset-name { font-size: 12px; line-height: 16px; color: var(--mute); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .asset[aria-pressed='true'] { background: var(--pressed); }
 .asset[aria-pressed='true'] .asset-img { box-shadow: 0 0 0 2px var(--ink); }
 .asset[aria-pressed='true'] .asset-name { color: var(--ink); }
 
 /* Dock */
-.dock { position: fixed; left: 12px; bottom: 12px; z-index: 3; display: flex; gap: 8px; flex-wrap: wrap; }
-.pill { height: 44px; min-width: 44px; padding: 0 15px; border-radius: 12px; background: #2b2a28; color: #fff; font-weight: 600; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); display: inline-flex; align-items: center; gap: 7px; }
+.dock { position: fixed; left: 16px; bottom: 16px; z-index: 3; display: flex; gap: 8px; flex-wrap: wrap; }
+.pill { height: 40px; min-width: 40px; padding: 0 16px; border-radius: 12px; background: #2b2a28; color: #fff; font-weight: 600; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18); display: inline-flex; align-items: center; gap: 8px; transition: transform 160ms var(--ease-out), background-color 150ms ease; }
 .pill[data-pressed] { background: #fff; color: #b8452f; box-shadow: 0 0 0 2px #b8452f, 0 4px 14px rgba(0, 0, 0, 0.12); }
 
 /* Toasts */
@@ -104,17 +107,21 @@ button:disabled { opacity: 0.4; cursor: default; }
 
 @media (hover: hover) and (pointer: fine) {
   .seg-season .seg-item:not([data-pressed]):hover, .icon-btn:hover, .sec-head:hover { color: var(--ink); }
-  .asset:not([aria-pressed='true']):hover { background: var(--soft); transition: transform 160ms var(--ease-out), background-color 150ms ease; }
+  .asset:not([aria-pressed='true']):hover { background: var(--soft); }
   .pill:not(:disabled):not([data-pressed]):hover { background: #3a3936; }
 }
 @media (prefers-reduced-transparency: reduce) { :root { --panel: #fbfbfa; } }
 @media (prefers-contrast: more) { :root { --ring: rgba(0, 0, 0, 0.55); --mute: #3a3834; --soft: rgba(0, 0, 0, 0.08); } }
 @media (prefers-reduced-motion: reduce) {
-  button, .sec-chev, .sec-panel, .panel, .asset-img img { transition: none; }
+  button, .sec-chev, .sec-panel, .panel, .panel-open, .asset-img img { transition: none; }
   button:active:not(:disabled) { transform: none; }
 }
 @media (max-width: 640px) {
-  .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 55dvh; transform-origin: bottom center; }
-  .panel-open { top: auto; bottom: 12px; right: 12px; }
+  .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 56dvh; transform-origin: bottom center; }
+  .panel-open { top: auto; bottom: 8px; right: 8px; transform-origin: bottom right; }
+  .dock { left: 8px; bottom: 8px; right: 112px; }
   .assets { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* touch: 48px targets */
+@media (pointer: coarse) { .pill, .panel-open { height: 48px; } }

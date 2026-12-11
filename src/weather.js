@@ -20,19 +20,21 @@ export function createWeather(scene) {
   const objs = [];
   const add = (o) => { o.frustumCulled = false; o.renderOrder = 5; scene.add(o); objs.push(o); return o; };
 
-  /* rain: two vertices per drop, the tail trailing up the fall direction */
+  /* rain: one thin quad per drop, turned to face the camera, so a drop near the lens is a clear streak
+     and a far one a fine line (never thinner than about a pixel) */
   {
-    const n = 2600, g = new THREE.BufferGeometry(), s = seeds(n, 2), end = new Float32Array(n * 2);
-    for (let i = 0; i < n; i++) end[i * 2 + 1] = 1;
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 6), 3));
-    g.setAttribute('aSeed', new THREE.BufferAttribute(s, 4)); g.setAttribute('aEnd', new THREE.BufferAttribute(end, 1));
-    add(new THREE.LineSegments(g, new THREE.ShaderMaterial({
+    const n = 3000, g = new THREE.InstancedBufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
+    g.instanceCount = n; g.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seeds(n, 1), 4));
+    add(new THREE.Mesh(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, uniforms: { ...shared, uA: uRain },
-      vertexShader: `attribute vec4 aSeed;attribute float aEnd;uniform float uT,uA;uniform vec3 uC;varying float vA;${WRAP}
+      vertexShader: `attribute vec4 aSeed;uniform float uT,uA;uniform vec3 uC;varying float vA,vX;${WRAP}
 void main(){vec3 d=normalize(vec3(.16,-1.,.06));float sp=20.+aSeed.w*8.;
 vec2 w=wrapXZ(aSeed.xz);vec3 p=vec3(w.x,mod(aSeed.y*${HEIGHT}.-uT*sp,${HEIGHT}.),w.y);p.xz+=d.xz*(${HEIGHT}.-p.y)*.2;
-p-=d*aEnd*(.45+aSeed.w*.35);vA=uA*(.25+.3*aEnd)*smoothstep(0.,1.5,p.y);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-      fragmentShader: 'varying float vA;void main(){if(vA<.003)discard;gl_FragColor=vec4(.48,.55,.64,vA);}',
+float len=.55+aSeed.w*.4,dist=length(p-cameraPosition);p-=d*position.y*len;
+vec3 side=normalize(cross(d,p-cameraPosition));p+=side*position.x*max(.009,dist*.0008);vX=position.x;
+vA=uA*(.6-.45*position.y)*smoothstep(0.,1.2,p.y)*smoothstep(1.5,4.,dist);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+      fragmentShader: 'varying float vA,vX;void main(){float a=vA*(1.-vX*vX);if(a<.003)discard;gl_FragColor=vec4(.4,.48,.58,a);}',
     })));
   }
   /* splashes: flat rings on the ground that open and fade, landing somewhere new every cycle */
@@ -43,7 +45,7 @@ p-=d*aEnd*(.45+aSeed.w*.35);vA=uA*(.25+.3*aEnd)*smoothstep(0.,1.5,p.y);gl_Positi
       transparent: true, depthWrite: false, uniforms: { ...shared, uA: uRain },
       vertexShader: `attribute vec4 aSeed;uniform float uT,uA;uniform vec3 uC;varying vec2 vUv;varying float vP,vA;${WRAP}
 void main(){float c=uT*1.6+aSeed.z*10.,cy=floor(c);vP=fract(c);vUv=uv;
-vec2 s=fract(aSeed.xy+cy*vec2(.3719,.7137));vec2 w=wrapXZ(s);vec3 p=vec3(w.x,.02,w.y)+position*(.06+vP*.3);
+vec2 s=fract(aSeed.xy+cy*vec2(.3719,.7137));vec2 w=wrapXZ(s);vec3 p=vec3(w.x,.16,w.y)+position*(.06+vP*.3);
 vA=uA*(1.-vP);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
       fragmentShader: `varying vec2 vUv;varying float vP,vA;void main(){float d=length(vUv-.5)*2.;float r=smoothstep(.62,.8,d)*(1.-smoothstep(.85,1.,d));
 if(r*vA<.004)discard;gl_FragColor=vec4(.5,.57,.65,r*vA*.55);}`,
