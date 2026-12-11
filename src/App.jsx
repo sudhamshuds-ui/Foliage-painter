@@ -5,7 +5,7 @@ import { createEngine } from './engine.js';
 import { store, useP } from './store.js';
 import { ASSETS, BY_ID, GROUPS, SEASONS } from './data.js';
 import { Segmented, Section } from './ui/controls.jsx';
-import { CloseIcon, LeafIcon, EraserIcon } from './ui/icons.jsx';
+import { CloseIcon, LeafIcon, EraserIcon, SEASON_ICONS } from './ui/icons.jsx';
 
 const HINT = { brush: 'Drag to paint a patch', tree: 'Click or drag to plant', single: 'Click to place', line: 'Drag to lay a row' };
 const narrow = () => typeof innerWidth === 'number' && innerWidth < 640;
@@ -92,7 +92,7 @@ function Seasons() {
       className="seg-season"
       label="Season"
       value={season}
-      options={Object.entries(SEASONS).map(([k, v]) => [k, v.n])}
+      options={Object.entries(SEASONS).map(([k, v]) => [k, v.n, SEASON_ICONS[k]])}
       onChange={(v) => store.setState({ season: v })}
     />
   );

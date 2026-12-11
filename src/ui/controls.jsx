@@ -22,9 +22,10 @@ export function Segmented({ value, options, onChange, className = 'seg', label }
   return (
     <ToggleGroup ref={box} className={className} value={[value]} aria-label={label} onValueChange={(v) => v.length && onChange(v[0])}>
       <span ref={ind} className="seg-ind" aria-hidden="true" />
-      {options.map(([v, text]) => (
+      {options.map(([v, text, Icon]) => (
         <Toggle key={v} value={v} className="seg-item">
-          {text}
+          {Icon && <Icon className="seg-icon" />}
+          <span className="seg-label">{text}</span>
         </Toggle>
       ))}
     </ToggleGroup>
